@@ -1,8 +1,4 @@
 # Covid-19-Vaccination-Project
-
----
-title: "README"
-output: html_document
 ---
 
 # Project Overview
