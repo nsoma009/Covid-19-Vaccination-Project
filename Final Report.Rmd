@@ -1,10 +1,7 @@
 ---
-title: "Final Report"
-author: "Naisha, Neeti, Celeste"
-date: "2026-11-05"
-output:
-  pdf_document: default
-  html_document: default
+title: "Final Report: Covid-19 and Its Impact on Public Health Outcomes"
+author: "Celeste Ruiz, Naisha Desai, Neeti Somayajula"
+date: "2026-12-05"
 ---
 
 ```{r setup, include=FALSE}
@@ -18,7 +15,7 @@ Link to GitHub: https://github.com/nsoma009/Covid-19-Vaccination-Project
 This project looks at the relationship between COVID-19 vaccination and COVID-19 cases, hospitalizations, and deaths in California. We used data from February 2021 through March 2023 to compare vaccinated and unvaccinated individuals. We cleaned the dataset by removing rows with missing values and compared the average daily rates per 100,000 people. Our results showed that unvaccinated individuals had higher average rates of cases, hospitalizations, and deaths than vaccinated individuals. These findings suggest that vaccination was associated with lower COVID-19 rates in California.
 
 ## Introduction
-The central question that motivates our analysis is, to what extent did COVID-19 vaccination reduce COVID-19 cases, hospitalizations, and deaths among vaccinated individuals compared to unvaccinated individuals in California? This analysis will benefit those who are wondering whether or not they should take a COVID-19 vaccine. Through this analysis, we will figure out whether the use of vaccines resulted in a change in COVID-19 cases, hospitalizations and deaths, as well as whether this was a positive or negative change. We are testing a hypothesis, which is that COVID-19 vaccination is associated with lower rates of COVID-19 cases, hospitalizations, and deaths among vaccinated individuals compared to unvaccinated individuals in California. We are testing hypotheses because we want to see how vaccines affect a population. The null hypothesis is that there is no difference in COVID-19 case, hospitalization, and death rates between vaccinated and unvaccinated individuals in California. The alternative hypothesis is that vaccinated individuals have lower COVID-19 case, hospitalization, and death rates than unvaccinated individuals in California.
+The central question that motivates our analysis is, to what extent did COVID-19 vaccination reduce COVID-19 cases, hospitalizations, and deaths among vaccinated individuals compared to unvaccinated individuals in California? This analysis will benefit those who are wondering whether or not they should take a COVID-19 vaccine. We study the relationship between vaccination and the rate of hospitalizations and deaths due to COVID-19. We are particularly interested in determining whether vaccination is associated with better health outcomes. We are testing a hypothesis, which is that COVID-19 vaccination is associated with lower rates of COVID-19 cases, hospitalizations, and deaths among vaccinated individuals compared to unvaccinated individuals in California. We are testing hypotheses because we want to see how vaccines affect a population. The null hypothesis is that there is no difference in COVID-19 case, hospitalization, and death rates between vaccinated and unvaccinated individuals in California. The alternative hypothesis is that vaccinated individuals have lower COVID-19 case, hospitalization, and death rates than unvaccinated individuals in California.
 
 ## Executive Summary
 1. Analyzed California COVID-19 data from February 2021 to March 2023.
@@ -34,6 +31,8 @@ The original dataset contained 789 observations and 17 variables. The variables 
 
 This was observational data collected from public health records, not data generated through randomized simulations. We used the existing data to compare COVID-19 rates between vaccinated and unvaccinated individuals.
 
+Dataset: https://data.chhs.ca.gov/dataset/e39edc8e-9db1-40a7-9e87-89169401c3f5/resource/c5978614-6a23-450b-b637-171252052214/download/covid19postvaxstatewidestats.csv
+
 **Loading and Inspecting the Dataset**
 ```{r}
 covid <- read.csv("covid19postvaxstatewidestats.csv")
@@ -41,8 +40,15 @@ head(covid)
 dim(covid)
 str(covid)
 ```
+**2. Check whether the dataset contains statewide or county-level data
+```{r}
+unique(covid$area_type)
+unique(covid$area)
 
-**2. Checking for Missing Values**
+table(covid$area_type)
+```
+
+**3. Checking for Missing Values**
 ```{r}
 summary(covid)
 ```
