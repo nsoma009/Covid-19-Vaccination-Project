@@ -1,10 +1,7 @@
 ---
-title: "Final Report"
-author: "Naisha, Neeti, Celeste"
-date: "2026-11-05"
-output:
-  pdf_document: default
-  html_document: default
+title: "Final Report: Covid-19 and Its Impact on Public Health Outcomes"
+author: "Celeste Ruiz, Naisha Desai, & Neeti Somayajula"
+date: "2026-12-05"
 ---
 
 ```{r setup, include=FALSE}
@@ -14,11 +11,11 @@ knitr::opts_chunk$set(echo = TRUE)
 Link to GitHub: https://github.com/nsoma009/Covid-19-Vaccination-Project
 
 ## Title and Abstract
-## COVID-19 Vaccination and Its Impact on Public Health Outcomes in California
+## Covid-19 Vaccination ans Its Impact on Public Health Outcomes in California
 This project looks at the relationship between COVID-19 vaccination and COVID-19 cases, hospitalizations, and deaths in California. We used data from February 2021 through March 2023 to compare vaccinated and unvaccinated individuals. We cleaned the dataset by removing rows with missing values and compared the average daily rates per 100,000 people. Our results showed that unvaccinated individuals had higher average rates of cases, hospitalizations, and deaths than vaccinated individuals. These findings suggest that vaccination was associated with lower COVID-19 rates in California.
 
 ## Introduction
-The central question that motivates our analysis is, to what extent did COVID-19 vaccination reduce COVID-19 cases, hospitalizations, and deaths among vaccinated individuals compared to unvaccinated individuals in California? This analysis will benefit those who are wondering whether or not they should take a COVID-19 vaccine. Through this analysis, we will figure out whether the use of vaccines resulted in a change in COVID-19 cases, hospitalizations and deaths, as well as whether this was a positive or negative change. We are testing a hypothesis, which is that COVID-19 vaccination is associated with lower rates of COVID-19 cases, hospitalizations, and deaths among vaccinated individuals compared to unvaccinated individuals in California. We are testing hypotheses because we want to see how vaccines affect a population. The null hypothesis is that there is no difference in COVID-19 case, hospitalization, and death rates between vaccinated and unvaccinated individuals in California. The alternative hypothesis is that vaccinated individuals have lower COVID-19 case, hospitalization, and death rates than unvaccinated individuals in California.
+The central question that motivates our analysis is, to what extent did COVID-19 vaccination reduce COVID-19 cases, hospitalizations, and deaths among vaccinated individuals compared to unvaccinated individuals in California? This analysis will benefit those who are wondering whether or not they should take a COVID-19 vaccine. We study the relationship between vaccination and the rate of hospitalizations and deaths due to COVID-19. We are particularly interested in determining whether vaccination is associated with better health outcomes. We are testing a hypothesis, which is that COVID-19 vaccination is associated with lower rates of COVID-19 cases, hospitalizations, and deaths among vaccinated individuals compared to unvaccinated individuals in California. We are testing hypotheses because we want to see how vaccines affect a population. The null hypothesis is that there is no difference in COVID-19 case, hospitalization, and death rates between vaccinated and unvaccinated individuals in California. The alternative hypothesis is that vaccinated individuals have lower COVID-19 case, hospitalization, and death rates than unvaccinated individuals in California.
 
 ## Executive Summary
 1. Analyzed California COVID-19 data from February 2021 to March 2023.
@@ -34,87 +31,91 @@ The original dataset contained 789 observations and 17 variables. The variables 
 
 This was observational data collected from public health records, not data generated through randomized simulations. We used the existing data to compare COVID-19 rates between vaccinated and unvaccinated individuals.
 
-&nbsp;
+Dataset: https://data.chhs.ca.gov/dataset/e39edc8e-9db1-40a7-9e87-89169401c3f5/resource/c5978614-6a23-450b-b637-171252052214/download/covid19postvaxstatewidestats.csv
 
 **Loading and Inspecting the Dataset**
-```{r, echo = FALSE}
+```{r}
 covid <- read.csv("covid19postvaxstatewidestats.csv")
-##head(covid)
-##dim(covid)
-##str(covid)
+head(covid)
+dim(covid)
+str(covid)
+```
+**2. Check whether the dataset contains statewide or county-level data
+```{r}
+unique(covid$area_type)
+unique(covid$area)
+
+table(covid$area_type)
 ```
 
-**Checking for Missing Values**
-```{r, echo = FALSE}
-##summary(covid)
+**3. Checking for Missing Values**
+```{r}
+summary(covid)
 ```
 
-```{r, echo = FALSE}
-##head(covid, 10)
+```{r}
+head(covid, 10)
 ```
 
-```{r, echo = FALSE}
-##head(covid[, c("date",
-##               "unvaccinated_cases_per_100k",
-##               "vaccinated_cases_per_100k",
-##               "unvaccinated_hosp_per_100k",
-##               "vaccinated_hosp_per_100k",
-##               "unvaccinated_deaths_per_100k",
-##               "vaccinated_deaths_per_100k")], 10)
+```{r}
+head(covid[, c("date",
+               "unvaccinated_cases_per_100k",
+               "vaccinated_cases_per_100k",
+               "unvaccinated_hosp_per_100k",
+               "vaccinated_hosp_per_100k",
+               "unvaccinated_deaths_per_100k",
+               "vaccinated_deaths_per_100k")], 10)
 ```
 
-```{r, echo = FALSE}
-##covid[is.na(covid$unvaccinated_cases_per_100k),
-##        "unvaccinated_cases_per_100k",
-##        "vaccinated_cases_per_100k",
-##        "unvaccinated_hosp_per_100k",
-##        "vaccinated_hosp_per_100k",
-##        "unvaccinated_deaths_per_100k",
-##        "vaccinated_deaths_per_100k")]
+```{r}
+covid[is.na(covid$unvaccinated_cases_per_100k),
+      c("date",
+        "unvaccinated_cases_per_100k",
+        "vaccinated_cases_per_100k",
+        "unvaccinated_hosp_per_100k",
+        "vaccinated_hosp_per_100k",
+        "unvaccinated_deaths_per_100k",
+        "vaccinated_deaths_per_100k")]
 ```
 
 This data set contains 6 missing values in each of the 6 rate variables. After looking at the first 10 rows, we can see that the missing values occur during the first six days of the data set (February 1-6, 2021). We were able to confirm that the remaining values contain all the variables necessary. These first six dates will be excluded from the analysis. 
 
-&nbsp;
 
 **Preparing the Dataset**
-```{r, echo = FALSE}
+```{r}
 missing <- is.na(covid)
 byrow_missing <- apply(missing, MARGIN = 1, sum)
 covid_clean <- covid[byrow_missing == 0, ]
 
-##dim(covid_clean)
+dim(covid_clean)
+names(covid_clean)
+
 ```
 We cleaned the dataset by removing the first six rows because they contained missing values. The cleaned dataset contains 783 observations and 17 columns. We kept the original dataset unchanged.
 
-&nbsp;
-
 **Comparing Average Rates**
-```{r, echo = FALSE}
-##
-```
 The average rates were higher among unvaccinated individuals for COVID-19 cases, hospitalizations, and deaths. This suggests that vaccinated individuals experienced lower rates across all three measurements. These results support our hypothesis that vaccination is associated with lower COVID-19 rates.
 
-```{r, echo = FALSE}
-##mean(covid_clean$unvaccinated_cases_per_100k)
-##mean(covid_clean$vaccinated_cases_per_100k)
+```{r}
+mean(covid_clean$unvaccinated_cases_per_100k)
+mean(covid_clean$vaccinated_cases_per_100k)
 
-##mean(covid_clean$unvaccinated_hosp_per_100k)
-##mean(covid_clean$vaccinated_hosp_per_100k)
+mean(covid_clean$unvaccinated_hosp_per_100k)
+mean(covid_clean$vaccinated_hosp_per_100k)
 
-##mean(covid_clean$unvaccinated_deaths_per_100k)
-##mean(covid_clean$vaccinated_deaths_per_100k)
+mean(covid_clean$unvaccinated_deaths_per_100k)
+mean(covid_clean$vaccinated_deaths_per_100k)
 ```
 
-```{r, echo = FALSE}
+```{r}
 source("statistical_tests.R")
 ```
 This is the RScript for the two proportion z tests for the hypothesis test.
 
 ## Visualization
-```{r, echo = FALSE}
-##names(covid_clean)
-##str(covid_clean)
+```{r}
+names(covid_clean)
+str(covid_clean)
 
 #state-wide data
 covid_state <- subset(covid_clean,
@@ -122,10 +123,11 @@ covid_state <- subset(covid_clean,
                       area_type == "State")
 covid_state$date <- as.Date(covid_state$date)
 covid_state <- covid_state[order(covid_state$date), ]
-##head(covid_state)
+head(covid_state)
 ```
 
-```{r, echo = FALSE}
+Graph 1: COVID-19 Cases per 100,000 people
+```{r}
 plot(covid_state$date,
      covid_state$unvaccinated_cases_per_100k,
      type = "l",
@@ -149,9 +151,8 @@ legend("topright",
 
 ```
 
-Graph 1: COVID-19 Cases per 100,000 people
-
-```{r, echo = FALSE}
+Graph 2: COVID-19 Hospitalizations per 100,000 people
+```{r}
 plot(covid_state$date,
      covid_state$unvaccinated_hosp_per_100k,
      type = "l",
@@ -174,9 +175,8 @@ legend("topright",
        lwd = 2)
 ```
 
-Graph 2: COVID-19 Hospitalizations per 100,000 people
-
-```{r, echo = FALSE}
+Graph 3: COVID-19 Deaths per 100,000 people
+```{r}
 plot(covid_state$date,
      covid_state$unvaccinated_deaths_per_100k,
      type = "l",
@@ -198,9 +198,10 @@ legend("topright",
        lty = 1,
        lwd = 2)
 ```
-Graph 3: COVID-19 Deaths per 100,000 people
 
-```{r, echo = FALSE}
+
+Graph 4: California Vaccination Progress
+```{r}
 install.packages("ggplot2")
 
 library(ggplot2)
@@ -214,9 +215,8 @@ covid_clean <- covid_clean %>%
       (population_vaccinated /
          (population_vaccinated + population_unvaccinated)) * 100
   )
-```
 
-```{r, echo = FALSE}
+#Graph 4: California Vaccination Progress
 ggplot(covid_clean, aes(x = date, y = vaccination_percentage)) +
   geom_line(color = "blue", linewidth = 1) +
   labs(
@@ -225,22 +225,26 @@ ggplot(covid_clean, aes(x = date, y = vaccination_percentage)) +
     y = "Population Vaccinated (%)"
   ) 
 ```
-Graph 4: California Vaccination Progress
 
-```{r, echo = FALSE}
+Graph 5: Vaccination vs. COVID-19 Hospitalizations Graph
+```{r}
+# Organized data by month
 monthly_covid <- covid_clean %>%
   mutate(month = format(as.Date(date), "%Y-%m")) %>%
   group_by(month) %>%
   summarise(
     vaccination_percentage = mean(vaccination_percentage, na.rm = TRUE),
-    overall_hosp_per_100k = mean(overall_hosp_per_100k, na.rm = TRUE),
-    overall_deaths_per_100k = mean(overall_deaths_per_100k, na.rm = TRUE)
+    vaccinated_hosp_per_100k = mean(vaccinated_hosp_per_100k, na.rm = TRUE),
+    unvaccinated_hosp_per_100k = mean(unvaccinated_hosp_per_100k, na.rm = TRUE),
+    vaccinated_deaths_per_100k = mean(vaccinated_deaths_per_100k, na.rm = TRUE),
+    unvaccinated_deaths_per_100k = mean(unvaccinated_deaths_per_100k, na.rm = TRUE)
   )
-```
 
-```{r, echo = FALSE}
+
+# Graph 5: Vaccination vs. COVID-19 Hospitalizations
+
 ggplot(monthly_covid, aes(x = vaccination_percentage,
-                          y = overall_hosp_per_100k)) +
+                          y = vaccinated_hosp_per_100k)) +
   geom_point(color = "blue") +
   geom_smooth(method = "lm", color = "red") +
   labs(
@@ -249,10 +253,26 @@ ggplot(monthly_covid, aes(x = vaccination_percentage,
     y = "Hospitalization Rate per 100,000"
   )
 ```
-Graph 5: Vaccination vs. COVID-19 Hospitalizations Graph
 
 
-```{r, echo = FALSE}
+Graph 6: Vaccination vs. COVID-19 Deaths Graph
+```{r}
+# Organized data by month
+monthly_covid <- covid_clean %>%
+  mutate(month = format(as.Date(date), "%Y-%m")) %>%
+  group_by(month) %>%
+  summarise(
+    vaccination_percentage = mean(vaccination_percentage, na.rm = TRUE),
+    overall_deaths_per_100k =
+      (sum(vaccinated_deaths, na.rm = TRUE) +
+       sum(unvaccinated_deaths, na.rm = TRUE)) /
+      (sum(population_vaccinated, na.rm = TRUE) +
+       sum(population_unvaccinated, na.rm = TRUE)) * 100000
+  )
+
+
+# Graph 6: Vaccination vs. COVID-19 Deaths
+
 ggplot(monthly_covid, aes(x = vaccination_percentage,
                           y = overall_deaths_per_100k)) +
   geom_point(color = "blue") +
@@ -262,42 +282,38 @@ ggplot(monthly_covid, aes(x = vaccination_percentage,
     x = "Population Vaccinated (%)",
     y = "Death Rate per 100,000"
   )
+
 ```
 
-Graph 6: Vaccination vs. COVID-19 Deaths Graph
- 
-  
+
 ## Analysis
-We conducted a time-series line graph analysis to compare the rate of COVID-19 in vaccinated and unvaccinated individuals using different variables such as the amount of cases,hospitalizations, and number of deaths. 
-
-The first graph compares COVID-19 rates between vaccinated and unvaccinated individuals in California over time. The graph shows that both groups experienced increases and decreases in cases throughout the period being analyzed, July 2021 to January 2023. However, the unvaccinated individuals had a larger amount of cases than the vaccinated group throughout the whole period. There was also a noticeable increase in cases around January 2022. Overall, the graph reflects that there was a greater rate of cases for the  unvaccinated group compared to the vaccinated group. 
-
-The second graph compares the hospitalization rates of individuals with vaccinations vs unvaccinated individuals. The unvaccinated group generally had higher hospitalization rates throughout the study period. Both groups experienced increases and decreases, especially between July 2021 to March 2022, though the vaccinated group's hospitalization rates remained lower than the unvaccinated group. This suggests that vaccinated individuals were less likely to experience hospitalization compared to unvaccinated individuals. 
-
-The third graph compares COVID-19 death rates between vaccinated and unvaccinated individuals. The difference between the two groups is very noticeable in this graph, as unvaccinated individuals generally experienced higher death rates, while vaccinated individuals had considerably lower rates throughout the study period. Although both groups experienced increases around early 2022, the vaccinated group's death rates remained much lower. This implies that vaccination was associated with a lower risk of death from COVID-19. 
-
-One major pattern across all three graphs is that unvaccinated individuals generally had higher rates of COVID-19 cases, hospitalizations, and deaths compared to vaccinated individuals. Another pattern shown is that both groups experienced increases and decreases over the time period studied. Around early 2022, there was a noticeable increase in all three graphs however, the vaccinated group maintained lower rates. The differences were mainly shown in hospitalization and death rates. This suggests that vaccination may have been especially important in reducing the risk of more severe COVID-19 outcomes. 
-
-The data suggests that increases in COVID-19 death rates were not always the result of the virus becoming more deadly. From July 2021 to May 2022, total cases increased from 180,414 to 347,710, while total deaths decreased from 647 to 467. Additionally, the case fatality rate decreased from 0.359% to 0.134%. This indicates that although more people were contracting COVID-19, a smaller proportion of cases resulted in death. Therefore, fluctuations in death rates were more likely influenced by changes in case numbers rather than an increase in the virus's deadliness.
-
-The patterns observed in the graphs are consistent with the directions of our original statistical test results. Our calculated z-scores were negative for all three comparisons: 
-  - COVID-19 cases: -932.5414
-  - Hospitalizations: -301.946
-  - Deaths: -150.9896
-The negative z-scores indicate that the calculated rates for vaccinated individuals were lower than those for unvaccinated individuals. 
-
-Overall, the three graphs show that vaccinated individuals generally experienced lower rates of COVID-19 cases, hospitalizations, and deaths compared to unvaccinated individuals in California. The differences suggest that vaccination was associated with better outcomes, specifically when looking at hospitalizations and deaths. Although both groups experienced increases in COVID-19 rates during certain periods, the vaccinated group generally maintained lower rates. These findings imply that vaccination played an important role in reducing the burden of COVID-19 among the vaccinated population.
+We conducted a time-series line graph analysis to compare COVID-19 rates in vaccinated and unvaccinated individuals using different variables, including the number of cases, hospitalizations, and deaths.
+The first graph compares COVID-19 rates between vaccinated and unvaccinated individuals in California over time. The graph shows that both groups experienced increases and decreases in cases throughout the period being analyzed, July 2021 to January 2023. However, unvaccinated individuals generally had higher case rates than the vaccinated group throughout the period. There was also a noticeable increase in cases around January 2022. Overall, the graph reflects a greater rate of COVID-19 cases among unvaccinated individuals compared to vaccinated individuals.
+The second graph compares the hospitalization rates of vaccinated and unvaccinated individuals. The unvaccinated group generally had higher hospitalization rates throughout the study period. Both groups experienced increases and decreases, especially between July 2021 and March 2022, although the vaccinated group's hospitalization rates remained lower than the unvaccinated group's. This suggests that vaccinated individuals generally experienced lower hospitalization rates compared to unvaccinated individuals.
+The third graph compares COVID-19 death rates between vaccinated and unvaccinated individuals. The difference between the two groups is noticeable, as unvaccinated individuals generally experienced higher death rates, while vaccinated individuals had considerably lower rates throughout the study period. Although both groups experienced increases around early 2022, the vaccinated group's death rates remained much lower. This suggests that vaccination was associated with a lower risk of death from COVID-19.
+Another important observation across the graphs is the increase in hospitalization and death rates around August 2021 and February 2022. The increase in August 2021 may be related to the spread of the Delta variant, which spiked the COVID-19 variant in the United States during the summer of 2021. The increase in February 2022 may be related to the Omicron variant, which caused a major wave of COVID-19 cases during the winter of 2021–2022. Although Omicron generally caused less severe illness than Delta, the large number of infections still contributed to hospitalizations and deaths. These variants may help explain some of the increases seen in our graphs, although our data cannot prove that the variants directly caused them.
+One major pattern across all three graphs is that unvaccinated individuals generally had higher rates of COVID-19 cases, hospitalizations, and deaths compared to vaccinated individuals. Another pattern is that both groups experienced increases and decreases over the period studied. Around early 2022, there was a noticeable increase across all three graphs; however, the vaccinated group maintained lower rates. The differences were particularly noticeable in hospitalization and death rates. This suggests that vaccination may have been especially important in reducing the risk of more severe COVID-19 outcomes.
+The patterns observed in the graphs are consistent with the direction of our original statistical test results. Our calculated z-scores were negative for all three comparisons:
+COVID-19 cases: -932.5414
+Hospitalizations: -301.946
+Deaths: -150.9896
+The negative z-scores indicate that the calculated rates for vaccinated individuals were lower than those for unvaccinated individuals.
+Overall, the first three graphs show that vaccinated individuals generally experienced lower rates of COVID-19 cases, hospitalizations, and deaths compared to unvaccinated individuals in California. The differences suggest that vaccination was associated with better outcomes, particularly when looking at hospitalizations and deaths. Although both groups experienced increases in COVID-19 rates during certain periods, the vaccinated group generally maintained lower rates.
+To further investigate the relationship between vaccination and COVID-19 outcomes, we created three additional graphs examining California's overall vaccination progress and its association with hospitalization and death rates.
+The fourth graph illustrates the percentage of California's population that was vaccinated over time. Vaccination coverage increased rapidly during the first half of 2021. After that, the rate of increase slowed down, eventually leveling off  by early 2023. This suggests that vaccination efforts initially reached a large portion of the population relatively quickly, but progress slowed as time went on. The graph demonstrates how vaccination coverage changed throughout the pandemic and provides additional context for understanding the overall COVID-19 outcomes in California.
+The fifth graph examines the relationship between vaccination coverage and overall COVID-19 hospitalization rates. The red trend line shows a slight positive association between the two variables. However, the data points are widely spread, suggesting that there is no strong linear relationship. This indicates that increasing vaccination coverage did not correspond with a consistent decrease in overall hospitalization rates throughout the period being studied. Other factors, such as increases in COVID-19 infections, different virus variants, and changes in population immunity, may have also influenced hospitalization rates.
+The sixth graph examines the relationship between vaccination coverage and overall COVID-19 death rates. Similar to hospitalizations, the trend line shows a very slight positive association. However, the data points are widely scattered, indicating that the relationship is not very strong. This suggests that vaccination percentage alone does not explain the changes in overall COVID-19 death rates over time. Other factors, including COVID-19 infections and changes in the characteristics of circulating variants, may have contributed to these patterns.
+Together, the six graphs provide a broader understanding of COVID-19 vaccination and its relationship with health outcomes in California. The first three graphs show that vaccinated individuals generally experienced lower rates of COVID-19 cases, hospitalizations, and deaths compared to unvaccinated individuals. The additional graphs show that vaccination coverage increased rapidly during 2021 before gradually leveling off by early 2023. However, the comparisons between overall vaccination coverage and hospitalization and death rates did not show a clear negative linear relationship. These findings demonstrate that examining individual vaccination groups and overall population trends provides different perspectives on the impact of COVID-19 vaccination.
 
 ## Conclusions & Limitations
-The most important finding from our project is that vaccinated individuals generally experienced lower COVID-19 case, hospitalization, and death rates compared to unvaccinated individuals in California. Throughout all three graphs, the unvaccinated group consistently showed higher rates with noticeable differences for hospitalizations and deaths. This suggests that vaccination was associated with lower rates of COVID-19. 
+The most important finding from our project is that vaccinated individuals generally experienced lower COVID-19 case, hospitalization, and death rates compared to unvaccinated individuals in California. Throughout the first three graphs, the unvaccinated group consistently showed higher rates, with particularly noticeable differences in hospitalizations and deaths. This suggests that vaccination was associated with lower rates of COVID-19 and a reduced risk of more severe outcomes.
+Our original hypothesis was that vaccinated individuals would experience lower rates of COVID-19 cases, hospitalizations, and deaths compared to unvaccinated individuals in California. Based on the patterns observed in our original graphs, our findings support this hypothesis. The vaccinated group generally had lower rates across all three outcomes.
+Our research question asked: To what extent did COVID-19 vaccination reduce COVID-19 cases, hospitalizations, and deaths among vaccinated individuals compared to unvaccinated individuals in California? Based on our findings, vaccination was associated with lower rates of all three outcomes. Vaccinated individuals generally experienced fewer COVID-19 cases, hospitalizations, and deaths per 100,000 people than unvaccinated individuals. The differences were especially noticeable for hospitalizations and deaths, suggesting that vaccination was associated with a lower risk of serious COVID-19 outcomes.
+The additional analysis provided further insight into California's vaccination progress and overall COVID-19 trends. Our vaccination progress graph showed that coverage increased rapidly during the first half of 2021 before gradually slowing and leveling off at approximately 83% by early 2023. However, when examining the relationship between overall vaccination coverage and hospitalization and death rates, we observed slight positive associations rather than the expected negative relationships. These results suggest that vaccination percentage alone does not explain changes in overall COVID-19 outcomes throughout the study period. Other factors, including different COVID-19 variants, infection waves, and changes in population immunity, may have influenced these outcomes.
+Although our original comparisons showed lower rates among vaccinated individuals, the additional graphs demonstrate that overall population trends can be more complicated. It is important to distinguish between comparing health outcomes among vaccinated and unvaccinated individuals and examining how total vaccination coverage relates to overall COVID-19 outcomes. These different analyses measure different relationships.
+Despite the useful findings from our analysis, there are several limitations to consider. First, our dataset focuses only on California statewide data, so the results may not represent other states or populations. Another limitation is that our dataset compares vaccinated and unvaccinated populations without providing individual information about age, medical history, underlying health conditions, or other factors that could affect someone's risk of COVID-19. Additionally, our analysis does not fully account for differences in COVID-19 variants or changes in population immunity throughout the pandemic.
+Overall, our project provides useful insight into the relationship between COVID-19 vaccination and health outcomes in California. The findings from our original comparisons suggest that vaccinated individuals generally experienced lower rates of cases, hospitalizations, and deaths than unvaccinated individuals. The additional analysis further demonstrates how vaccination coverage changed over time and how overall COVID-19 outcomes fluctuated throughout the pandemic. Together, these findings highlight the importance of examining both individual vaccination status and broader population trends when understanding the impact of COVID-19 vaccination.
 
-Our hypothesis was that vaccinated individuals would experience lower rates of COVID-19 cases, hospitalizations, and deaths compared to unvaccinated individuals in California. Based on the patterns observed in our graphs, our findings support this hypothesis. The vaccinated group generally had lower rates across all three outcomes.
-
-Our research question asked: To what extent did COVID-19 vaccination reduce COVID-19 cases, hospitalizations, and deaths among vaccinated individuals compared to unvaccinated individuals in California? Based on our graphs, vaccination was associated with lower rates of all three outcomes. Vaccinated individuals generally experienced fewer COVID-19 cases, hospitalizations, and deaths per 100,000 people than unvaccinated individuals. The differences were especially noticeable for hospitalizations and deaths, suggesting that vaccination was associated with a lower risk of serious COVID-19 outcomes, particularly hospitalization and death. Overall, our findings suggest that vaccination was associated with a meaningful reduction in COVID-19 outcomes among vaccinated individuals. However, the exact percentage reduction must be calculated to measure the extent of these differences.
-
-Despite the useful findings from our analysis, there are several limitations to consider. First, our dataset focuses only on California statewide data, so the results may not represent other states or populations. Another limitation is that our dataset compares vaccinated and unvaccinated populations without providing individual information about age, medical history, underlying health conditions, or other factors that could affect someone's risk of COVID-19. Finally, our findings show an association between vaccination status and COVID-19 outcomes, but they do not necessarily prove that vaccination alone caused the differences. Other factors may have contributed to the outcomes. Overall, despite these limitations, our project provides useful insight into the differences in COVID-19 rates between vaccinated and unvaccinated individuals in California.
-
-&nbsp;
 
 ## Contributions
 Naisha was in charge of writing the introduction, where she explained the background of COVID-19, how vaccines were developed, and why it was important to compare vaccinated and unvaccinated individuals. She also introduced our research question and hypothesis. She was responsible for creating the README file, which explained what our project was about, where our data came from, what each file in our GitHub repository contained, and how to run the R code. For the statistical tests, she compared the case, hospitalization, and death rates between vaccinated and unvaccinated individuals and explained what the p-values meant and whether the results supported our hypothesis. Additionally, she created the requirements file and formatted the final report Rmd file.
